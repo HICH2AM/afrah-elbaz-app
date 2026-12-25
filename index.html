@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c2d12">
+<title>أفراح الباز</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:system-ui}input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:white}.btn{background:#9a3412;color:white;padding:13px;border-radius:12px;width:100%;font-weight:700}.card{background:white;padding:16px;border-radius:16px;box-shadow:0 2px 10px #0001}.nav button{flex:1;padding:10px 2px;font-size:13px}.nav .on{color:#9a3412;font-weight:800}</style>
+</head>
+<body class="bg-orange-50 min-h-screen">
+<div id="login" class="max-w-sm mx-auto p-6 pt-24">
+<div class="text-center text-6xl mb-4">🎉</div>
+<h1 class="text-3xl font-black text-center mb-2">أفراح الباز</h1>
+<p class="text-center text-gray-500 mb-6">دخل كود الدخول</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="الكود" class="text-center text-2xl mb-3">
+<button class="btn" onclick="enter()">دخول</button>
+<p id="err" class="text-red-600 text-center mt-3"></p>
+</div>
+
+<div id="app" class="hidden max-w-2xl mx-auto pb-24">
+<header class="p-5 flex justify-between items-center"><h1 class="text-2xl font-black">🎉 أفراح الباز</h1><button onclick="logout()" class="text-red-600">خروج</button></header>
+<main class="px-4 space-y-4">
+<section id="v-home" class="view space-y-4">
+<div class="grid grid-cols-2 gap-3">
+<div class="card"><p class="text-gray-500">مداخيل الشهر</p><b id="sTotal" class="text-2xl">0</b> درهم</div>
+<div class="card"><p class="text-gray-500">اللي تخلص</p><b id="sPaid" class="text-2xl">0</b> درهم</div>
+<div class="card"><p class="text-gray-500">الباقي</p><b id="sRest" class="text-2xl">0</b> درهم</div>
+<div class="card"><p class="text-gray-500">حساب الشركاء</p><b id="sPartner" class="text-2xl">0</b> درهم</div>
+</div>
+<button class="btn" onclick="show('new')">➕ فاتورة جديدة</button>
+<div class="card"><h2 class="font-bold mb-3">آخر الفواتير</h2><div id="last"></div></div>
+</section>
+
+<section id="v-new" class="view hidden space-y-3">
+<h2 class="text-xl font-black">فاتورة جديدة</h2>
+<select id="type"><option value="rental">كراء</option><option value="sale">شراء</option></select>
+<input id="cname" placeholder="اسم الزبون *">
+<input id="cphone" placeholder="رقم الهاتف">
+<input id="edate" type="date">
+<input id="venue" placeholder="مكان المناسبة (اختياري)">
+<div id="items" class="space-y-2"></div>
+<button class="w-full bg-white border rounded-xl p-3" onclick="addItem()">➕ زيد سطر</button>
+<div class="card space-y-3">
+<p>المجموع: <b id="total">0</b> درهم</p>
+<input id="paid" type="number" placeholder="اللي تخلص دابا">
+<input id="partner" type="number" placeholder="حصة الشركاء في هاد الفاتورة">
+<textarea id="notes" placeholder="ملاحظات"></textarea>
+</div>
+<button class="btn" onclick="save()">حفظ الفاتورة</button>
+<p id="msg" class="text-center"></p>
+</section>
+
+<section id="v-list" class="view hidden space-y-3">
+<h2 class="text-xl font-black">الزبناء والفواتير</h2>
+<input id="search" placeholder="قلب بالاسم..." oninput="renderList()">
+<div id="list" class="space-y-3"></div>
+</section>
+
+<section id="v-report" class="view hidden space-y-3">
+<h2 class="text-xl font-black">التقارير: آخر 12 شهر</h2>
+<div id="report" class="space-y-3"></div>
+</section>
+</main>
+<nav class="nav fixed bottom-0 right-0 left-0 bg-white border-t flex max-w-2xl mx-auto">
+<button data-v="home" class="on" onclick="show('home')">🏠 الرئيسية</button>
+<button data-v="new" onclick="show('new')">➕ فاتورة</button>
+<button data-v="list" onclick="show('list')">🧾 الفواتير</button>
+<button data-v="report" onclick="show('report')">📊 التقارير</button>
+</nav>
+</div>
+
+<script>
+const URL_="https://xuycgimljwohjytnfnae.supabase.co";
+const KEY="sb_publishable_0bxumMmJuvazu-1qJ1f4kQ_w9z6LpuJ";
+let invoices=[],customers=[];
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("fr-MA");
+async function api(path,opt={}){const r=await fetch(URL_+"/rest/v1/"+path,{...opt,headers:{apikey:KEY,"Content-Type":"application/json",Prefer:"return=representation",...(opt.headers||{})}});if(!r.ok)throw new Error(await r.text());return r.status==204?[]:r.json()}
+function enter(){if($("pin").value==="1234"){sessionStorage.ok=1;$("login").classList.add("hidden");$("app").classList.remove("hidden");load()}else $("err").textContent="الكود غلط"}
+function logout(){sessionStorage.clear();location.reload()}
+if(sessionStorage.ok){$("login").classList.add("hidden");$("app").classList.remove("hidden")}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$("v-"+v).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));window.scrollTo(0,0)}
+function addItem(){const d=document.createElement("div");d.className="card grid grid-cols-3 gap-2";d.innerHTML='<input class="iname col-span-3" placeholder="المنتج / الخدمة"><input class="iqty" type="number" value="1" oninput="calc()"><input class="iprice" type="number" placeholder="الثمن" oninput="calc()"><button onclick="this.parentElement.remove();calc()">🗑️</button>';$("items").appendChild(d)}
+function calc(){let t=0;document.querySelectorAll("#items > div").forEach(d=>t+=(+d.querySelector(".iqty").value||0)*(+d.querySelector(".iprice").value||0));$("total").textContent=money(t);return t}
+async function load(){try{customers=await api("customers?select=*&order=created_at.desc");invoices=await api("invoices?select=*&order=created_at.desc");render()}catch(e){alert("مشكل في الاتصال بقاعدة البيانات: "+e.message)}}
+function cnameOf(i){return customers.find(c=>c.id==i.customer_id)?.name||"بلا اسم"}
+function invHtml(i){return `<div class="border-b py-3"><div class="flex justify-between"><b>${cnameOf(i)}</b><span>${i.invoice_type=="rental"?"كراء":"شراء"}</span></div><p class="text-sm text-gray-500">${(i.event_date||i.created_at||"").slice(0,10)} ${i.venue?"• "+i.venue:""}</p><p>المجموع <b>${money(i.total)}</b> • تخلص ${money(i.paid)} • الباقي <b class="text-red-600">${money(i.total-i.paid)}</b></p><p class="text-sm">الشركاء: ${money(i.partner_amount)} درهم</p></div>`}
+function render(){const now=new Date(),m=invoices.filter(i=>{const d=new Date(i.created_at);return d.getMonth()==now.getMonth()&&d.getFullYear()==now.getFullYear()});const sum=(a,k)=>a.reduce((s,i)=>s+ +i[k],0);$("sTotal").textContent=money(sum(m,"total"));$("sPaid").textContent=money(sum(m,"paid"));$("sRest").textContent=money(sum(m,"total")-sum(m,"paid"));$("sPartner").textContent=money(sum(m,"partner_amount"));$("last").innerHTML=invoices.slice(0,5).map(invHtml).join("")||"ما كاينة حتى فاتورة";renderList();renderReport()}
+function renderList(){const q=($("search").value||"").trim();$("list").innerHTML=invoices.filter(i=>cnameOf(i).includes(q)).map(i=>`<div class="card">${invHtml(i)}</div>`).join("")||'<div class="card">ما كاين والو</div>'}
+function renderReport(){let h="";for(let k=0;k<12;k++){const d=new Date();d.setMonth(d.getMonth()-k);const a=invoices.filter(i=>{const x=new Date(i.created_at);return x.getMonth()==d.getMonth()&&x.getFullYear()==d.getFullYear()});const sum=f=>a.reduce((s,i)=>s+ +i[f],0);h+=`<div class="card"><b>${d.toLocaleDateString("ar-MA",{month:"long",year:"numeric"})}</b><p>الفواتير: ${a.length} • المجموع: ${money(sum("total"))} • تخلص: ${money(sum("paid"))}</p><p>الباقي: ${money(sum("total")-sum("paid"))} • الشركاء: ${money(sum("partner_amount"))} درهم</p></div>`}$("report").innerHTML=h}
+async function save(){try{if(!$("cname").value.trim())return alert("كتب اسم الزبون");$("msg").textContent="كيتحفظ...";const c=(await api("customers",{method:"POST",body:JSON.stringify({name:$("cname").value.trim(),phone:$("cphone").value})}))[0];const inv=(await api("invoices",{method:"POST",body:JSON.stringify({customer_id:c.id,invoice_type:$("type").value,event_date:$("edate").value||null,venue:$("venue").value||null,total:calc(),paid:+$("paid").value||0,partner_amount:+$("partner").value||0,notes:$("notes").value})}))[0];const items=[...document.querySelectorAll("#items > div")].map(d=>({invoice_id:inv.id,name:d.querySelector(".iname").value,quantity:+d.querySelector(".iqty").value||1,unit_price:+d.querySelector(".iprice").value||0})).filter(x=>x.name);if(items.length)await api("invoice_items",{method:"POST",body:JSON.stringify(items)});$("msg").textContent="تحفظات الفاتورة ✅";await load();show("list")}catch(e){$("msg").textContent="وقع مشكل: "+e.message}}
+addItem();if(sessionStorage.ok)load();
+</script>
+</body>
+</html>
