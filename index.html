@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
+<html lang="ar-MA-u-nu-latn-MA-u-nu-latn" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أفراح الباز</title><script src="https://cdn.tailwindcss.com"></script>
 <style>body{font-family:system-ui}input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff}.btn{background:#9a3412;color:#fff;padding:13px;border-radius:12px;width:100%;font-weight:800}.card{background:#fff;padding:16px;border-radius:16px;box-shadow:0 2px 10px #0001}.nav button{flex:1;padding:9px 1px;font-size:12px}.nav .on{color:#9a3412;font-weight:900}@media print{body>*{display:none}#printArea{display:block!important}}</style>
@@ -79,7 +79,7 @@
 <script>
 const U="https://xuycgimljwohjytnfnae.supabase.co",K="sb_publishable_0bxumMmJuvazu-1qJ1f4kQ_w9z6LpuJ";
 let invoices=[],customers=[],allItems=[],current=null,stockNames=[];
-const $=i=>document.getElementById(i),money=n=>Number(n||0).toLocaleString("fr-MA",{maximumFractionDigits:2});
+const $=i=>document.getElementById(i),money=n=>Number(n||0).toLocaleString("ar-MA-u-nu-latn",{maximumFractionDigits:2});
 async function api(p,o={}){let r=await fetch(U+"/rest/v1/"+p,{...o,headers:{apikey:K,"Content-Type":"application/json",Prefer:"return=representation"}});if(!r.ok)throw Error(await r.text());return r.status==204?[]:r.json()}
 function enter(){if($("pin").value=="1234"){sessionStorage.ok=1;start()}else $("err").textContent="الكود غلط"}
 function start(){$("login").classList.add("hidden");$("app").classList.remove("hidden");load()}
