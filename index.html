@@ -30,7 +30,7 @@
 <div id="bundle" class="card space-y-2">
 <label class="font-bold">عدد الموائد (0 إلا كان الكراء بلا موائد)</label>
 <div class="flex gap-2"><button class="px-4 bg-orange-100 rounded-xl" onclick="tablesChange(-1)">-</button>
-<input id="tables" type="number" value="0" min="0" class="text-center" oninput="applyBundle()">
+<input id="tables" type="text" inputmode="numeric" lang="en" value="0" min="0" class="text-center" oninput="applyBundle()">
 <button class="px-4 bg-orange-100 rounded-xl" onclick="tablesChange(1)">+</button></div>
 <p class="text-sm text-gray-500">كل مائدة: 10 كراسي، 10 كؤوس صغيرة، 10 كؤوس كبيرة، 3 طباسل. تقدر تبدل أي عدد ولا تحيدو.</p></div>
 <div id="items" class="space-y-2"></div>
@@ -40,11 +40,11 @@
 <button class="w-full bg-orange-100 rounded-xl p-3 font-bold" onclick="addFromStock()">➕ زيد هاد السلعة</button></div>
 <div class="card space-y-3">
 <label id="amountLabel" class="font-bold">مبلغ الكراء (المجموع)</label>
-<input id="amount" type="number" placeholder="مبلغ الكراء المجموع (درهم)" oninput="calc()">
-<input id="transport" type="number" placeholder="النقل (درهم)" oninput="calc()">
-<input id="install" type="number" placeholder="التركيب (درهم)" oninput="calc()">
+<input id="amount" type="text" inputmode="numeric" lang="en" placeholder="مبلغ الكراء المجموع (درهم)" oninput="calc()">
+<input id="transport" type="text" inputmode="numeric" lang="en" placeholder="النقل (درهم)" oninput="calc()">
+<input id="install" type="text" inputmode="numeric" lang="en" placeholder="التركيب (درهم)" oninput="calc()">
 <p class="text-lg">المجموع: <b id="total">0</b> درهم</p>
-<input id="paid" type="number" placeholder="اللي تخلص دابا (التسبيق)">
+<input id="paid" type="text" inputmode="numeric" lang="en" placeholder="اللي تخلص دابا (التسبيق)">
 <textarea id="notes" placeholder="ملاحظات"></textarea></div>
 <button class="btn" onclick="save()">حفظ الفاتورة</button><p id="msg" class="text-center"></p></section>
 
@@ -100,7 +100,7 @@ function customerDetail(id){let c=customers.find(x=>x.id==id),a=invoices.filter(
 function newFor(n,p){$("cname").value=n;$("cphone").value=p;show("new")}
 function renderReport(){let h="";for(let k=0;k<12;k++){let d=new Date();d.setMonth(d.getMonth()-k);let a=monthInvoices(k),r=a.filter(i=>i.invoice_type=="rental"),s=a.filter(i=>i.invoice_type!="rental");h+=`<div class="card"><b>${d.toLocaleDateString("ar-MA",{month:"long",year:"numeric"})}</b><p>الكراء: ${money(sum(r,i=>i.total))} درهم • الشراء: ${money(sum(s,i=>i.total))} درهم</p><p>المجموع: ${money(sum(a,i=>i.total))} • المستلم: ${money(sum(a,i=>i.paid))} • الباقي: ${money(sum(a,i=>i.total-i.paid))} درهم</p></div>`}$("report").innerHTML=h}
 const bundleItems=[["موائد",1],["كراسي",10],["كؤوس صغيرة",10],["كؤوس كبيرة",10],["طباسل",3]];
-function addItem(name="",qty=1,bundle=false){let d=document.createElement("div");d.className="card space-y-2";d.dataset.bundle=bundle?1:"";d.innerHTML=`<div class="flex justify-between items-center"><b class="iname">${name}</b><button onclick="this.closest('.card').remove()">🗑️</button></div><div class="flex gap-2 items-center"><span class="text-sm text-gray-500">العدد</span><button class="px-3 py-2 bg-orange-100 rounded-lg" onclick="step(this,-1)">-</button><input class="iqty text-center" type="number" value="${qty}"><button class="px-3 py-2 bg-orange-100 rounded-lg" onclick="step(this,1)">+</button></div>`;$("items").appendChild(d)}
+function addItem(name="",qty=1,bundle=false){let d=document.createElement("div");d.className="card space-y-2";d.dataset.bundle=bundle?1:"";d.innerHTML=`<div class="flex justify-between items-center"><b class="iname">${name}</b><button onclick="this.closest('.card').remove()">🗑️</button></div><div class="flex gap-2 items-center"><span class="text-sm text-gray-500">العدد</span><button class="px-3 py-2 bg-orange-100 rounded-lg" onclick="step(this,-1)">-</button><input class="iqty text-center" type="text" inputmode="numeric" lang="en" value="${qty}"><button class="px-3 py-2 bg-orange-100 rounded-lg" onclick="step(this,1)">+</button></div>`;$("items").appendChild(d)}
 function addFromStock(){let v=$("stockSelect").value;if(v==="")return alert("اختار سلعة من المخزون");let name=stockNames[+v];let old=[...document.querySelectorAll("#items>.card")].find(d=>d.querySelector(".iname").textContent==name);if(old){let q=old.querySelector(".iqty");q.value=(+q.value||0)+1}else addItem(name,1);$("stockSelect").value=""}
 function step(b,n){let q=b.parentElement.querySelector(".iqty");q.value=Math.max(0,(+q.value||0)+n)}
 function tablesChange(n){$("tables").value=Math.max(0,(+$("tables").value||0)+n);applyBundle()}
